@@ -30,6 +30,10 @@ function Welcome() {
     navigate('/doctor/login');
   };
 
+  const handlePatientLoginClick = () => {
+    navigate('/patient/login');
+  };
+
   const features = [
     {
       icon: <HospitalIcon sx={{ fontSize: 40, color: 'white' }} />,
@@ -163,6 +167,23 @@ function Welcome() {
               }}
             >
               DOCTOR LOGIN
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={handlePatientLoginClick}
+              sx={{
+                borderColor: '#10b981',
+                color: '#10b981',
+                fontWeight: 600,
+                px: 3,
+                mr: 2,
+                '&:hover': {
+                  borderColor: '#059669',
+                  backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                }
+              }}
+            >
+              PATIENT LOGIN
             </Button>
             <Button
               variant="contained"

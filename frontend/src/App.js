@@ -28,6 +28,11 @@ import DoctorDashboard from './pages/DoctorDashboard/DoctorDashboard';
 import DiseaseHelper from './pages/DiseaseHelper/DiseaseHelper';
 import DoctorLayout from './components/DoctorLayout/DoctorLayout';
 
+// Patient Portal Pages
+import PatientLogin from './pages/PatientLogin/PatientLogin';
+import PatientPortal from './pages/PatientPortal/PatientPortal';
+import PatientLayout from './components/PatientLayout/PatientLayout';
+
 // Create Material-UI theme - Medical Red Theme
 const theme = createTheme({
   palette: {
@@ -286,6 +291,19 @@ function App() {
               {/* Login Pages */}
               <Route path="/login" element={<Login />} />
               <Route path="/doctor/login" element={<DoctorLogin />} />
+              <Route path="/patient/login" element={<PatientLogin />} />
+              
+              {/* Patient Portal Routes */}
+              <Route
+                path="/patient/portal"
+                element={
+                  <ProtectedRoute>
+                    <PatientLayout>
+                      <PatientPortal />
+                    </PatientLayout>
+                  </ProtectedRoute>
+                }
+              />
               
               {/* Doctor Portal Routes */}
               <Route

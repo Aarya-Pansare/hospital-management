@@ -140,4 +140,13 @@ export const nursesAPI = {
   smartAssign: (data) => api.post('/nurses/smart-assign', data),
 };
 
+// Patient Portal API (public endpoints - no auth required)
+export const patientPortalAPI = {
+  getDoctors: (params) => api.get('/patient-portal/doctors', { params }),
+  getSlots: (doctorId, date) => api.get(`/patient-portal/doctors/${doctorId}/slots`, { params: { date } }),
+  bookAppointment: (data) => api.post('/patient-portal/appointments', data),
+  getMyAppointments: (email) => api.get('/patient-portal/appointments', { params: { email } }),
+  getSpecializations: () => api.get('/patient-portal/specializations'),
+};
+
 export default api;
