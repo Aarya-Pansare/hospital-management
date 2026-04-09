@@ -65,7 +65,7 @@ router.get('/doctors/:id/slots', async (req, res) => {
       return res.json({ slots: [], message: 'Doctor is not available on this day' });
     }
 
-    // Generate 30-minute slots
+    // Generate 15-minute slots
     const startHour = parseInt(daySchedule.startTime.split(':')[0]);
     const startMin = parseInt(daySchedule.startTime.split(':')[1] || '0');
     const endHour = parseInt(daySchedule.endTime.split(':')[0]);
@@ -78,7 +78,7 @@ router.get('/doctors/:id/slots', async (req, res) => {
     while (currentHour < endHour || (currentHour === endHour && currentMin < endMin)) {
       const timeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`;
       slots.push(timeStr);
-      currentMin += 30;
+      currentMin += 15;
       if (currentMin >= 60) {
         currentHour += 1;
         currentMin -= 60;

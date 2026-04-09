@@ -377,6 +377,14 @@ function Appointments() {
                               icon={appointment.visitType === 'Inpatient' ? <span>🛏️</span> : <span>👨‍⚕️</span>}
                               sx={{ fontWeight: 600 }}
                             />
+                            {(appointment.consultationFee || appointment.doctor?.consultationFee) && (
+                              <Chip
+                                label={`₹${appointment.consultationFee || appointment.doctor?.consultationFee}`}
+                                size="small"
+                                variant="outlined"
+                                sx={{ fontWeight: 700, color: '#059669', borderColor: '#a7f3d0' }}
+                              />
+                            )}
                           </Box>
                         </Box>
                       </Box>

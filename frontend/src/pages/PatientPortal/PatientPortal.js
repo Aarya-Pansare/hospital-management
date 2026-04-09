@@ -51,7 +51,7 @@ import {
   FilterList as FilterIcon,
 } from '@mui/icons-material';
 import { useSelector } from 'react-redux';
-import { patientPortalAPI } from '../../services/api';
+import { patientPortalAPI, schedulingAPI } from '../../services/api';
 
 // Mock doctor data for when backend isn't running
 const MOCK_DOCTORS = [
@@ -61,7 +61,7 @@ const MOCK_DOCTORS = [
     lastName: 'Johnson',
     specialization: 'Cardiology',
     experience: 12,
-    consultationFee: 150,
+    consultationFee: 800,
     bio: 'Board-certified cardiologist with extensive experience in interventional cardiology and heart failure management.',
     languages: ['English', 'Spanish'],
     metrics: { patientSatisfactionScore: 4.8, totalPatients: 1250 },
@@ -81,7 +81,7 @@ const MOCK_DOCTORS = [
     lastName: 'Chen',
     specialization: 'Neurology',
     experience: 15,
-    consultationFee: 200,
+    consultationFee: 1200,
     bio: 'Renowned neurologist specializing in movement disorders, epilepsy, and neurological rehabilitation.',
     languages: ['English', 'Mandarin'],
     metrics: { patientSatisfactionScore: 4.9, totalPatients: 980 },
@@ -101,7 +101,7 @@ const MOCK_DOCTORS = [
     lastName: 'Rodriguez',
     specialization: 'Pediatrics',
     experience: 8,
-    consultationFee: 120,
+    consultationFee: 600,
     bio: 'Passionate pediatrician dedicated to providing comprehensive care for children from birth through adolescence.',
     languages: ['English', 'Spanish', 'Portuguese'],
     metrics: { patientSatisfactionScore: 4.7, totalPatients: 2100 },
@@ -121,7 +121,7 @@ const MOCK_DOCTORS = [
     lastName: 'Williams',
     specialization: 'Orthopedics',
     experience: 20,
-    consultationFee: 180,
+    consultationFee: 1000,
     bio: 'Expert orthopedic surgeon specializing in joint replacement, sports injuries, and minimally invasive procedures.',
     languages: ['English'],
     metrics: { patientSatisfactionScore: 4.6, totalPatients: 850 },
@@ -141,7 +141,7 @@ const MOCK_DOCTORS = [
     lastName: 'Sharma',
     specialization: 'Dermatology',
     experience: 10,
-    consultationFee: 130,
+    consultationFee: 700,
     bio: 'Skilled dermatologist with expertise in cosmetic dermatology, skin cancer screening, and laser treatments.',
     languages: ['English', 'Hindi'],
     metrics: { patientSatisfactionScore: 4.8, totalPatients: 1500 },
@@ -161,7 +161,7 @@ const MOCK_DOCTORS = [
     lastName: 'Kim',
     specialization: 'General Medicine',
     experience: 6,
-    consultationFee: 100,
+    consultationFee: 500,
     bio: 'Dedicated general physician providing comprehensive primary care, preventive medicine, and health management.',
     languages: ['English', 'Korean'],
     metrics: { patientSatisfactionScore: 4.5, totalPatients: 3200 },
@@ -195,7 +195,7 @@ function generateTimeSlots(schedule, dayName) {
   let h = startHour, m = startMin;
   while (h < endHour || (h === endHour && m < endMin)) {
     slots.push({ time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, available: true });
-    m += 30;
+    m += 15;
     if (m >= 60) { h++; m -= 60; }
   }
   return slots;
@@ -313,14 +313,20 @@ function PatientPortal() {
       const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
       const dayName = days[new Date(date).getDay()];
       
-      // Try API first, fall back to local generation
-      patientPortalAPI.getSlots(selectedDoctor._id, date)
+      // Try new scheduling API first, then old API, fall back to local generation
+      schedulingAPI.getSlots(selectedDoctor._id, date)
         .then(response => {
           setAvailableSlots(response.data.slots || []);
         })
         .catch(() => {
-          const slots = generateTimeSlots(selectedDoctor.schedule, dayName);
-          setAvailableSlots(slots);
+          patientPortalAPI.getSlots(selectedDoctor._id, date)
+            .then(response => {
+              setAvailableSlots(response.data.slots || []);
+            })
+            .catch(() => {
+              const slots = generateTimeSlots(selectedDoctor.schedule, dayName);
+              setAvailableSlots(slots);
+            });
         });
     }
   };
@@ -342,7 +348,13 @@ function PatientPortal() {
 
       let appointment;
       try {
-        const response = await patientPortalAPI.bookAppointment(bookingData);
+        // Try new scheduling API first, fall back to old API
+        let response;
+        try {
+          response = await schedulingAPI.bookAppointment(bookingData);
+        } catch (schedErr) {
+          response = await patientPortalAPI.bookAppointment(bookingData);
+        }
         appointment = response.data.appointment;
       } catch (apiError) {
         // Mock appointment when backend is not running
@@ -644,7 +656,7 @@ function PatientPortal() {
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Box>
                               <Typography variant="h5" sx={{ fontWeight: 700, color: '#059669' }}>
-                                ${doctor.consultationFee || 100}
+                                ₹{doctor.consultationFee || 500}
                               </Typography>
                               <Typography variant="caption" sx={{ color: '#9ca3af' }}>per consultation</Typography>
                             </Box>
@@ -774,7 +786,7 @@ function PatientPortal() {
                           <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Chip label={apt.type || 'Consultation'} size="small" variant="outlined" sx={{ borderColor: '#d1d5db' }} />
                             <Typography variant="body2" sx={{ color: '#059669', fontWeight: 700 }}>
-                              ${apt.doctor?.consultationFee || '100'}
+                              ₹{apt.doctor?.consultationFee || '500'}
                             </Typography>
                           </Box>
                         </CardContent>
@@ -1022,7 +1034,7 @@ function PatientPortal() {
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Typography variant="body1" sx={{ color: '#6b7280' }}>Consultation Fee</Typography>
                       <Typography variant="h5" sx={{ fontWeight: 700, color: '#059669' }}>
-                        ${selectedDoctor?.consultationFee || 100}
+                        ₹{selectedDoctor?.consultationFee || 500}
                       </Typography>
                     </Box>
                   </Grid>

@@ -26,6 +26,8 @@ import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import DoctorLogin from './pages/DoctorLogin/DoctorLogin';
 import DoctorDashboard from './pages/DoctorDashboard/DoctorDashboard';
 import DiseaseHelper from './pages/DiseaseHelper/DiseaseHelper';
+import DoctorAvailability from './pages/DoctorAvailability/DoctorAvailability';
+import DoctorAppointments from './pages/DoctorAppointments/DoctorAppointments';
 import DoctorLayout from './components/DoctorLayout/DoctorLayout';
 
 // Patient Portal Pages
@@ -314,6 +316,16 @@ function App() {
                       <Route path="/dashboard" element={
                         <DoctorLayout activeTab="dashboard">
                           <DoctorDashboard />
+                        </DoctorLayout>
+                      } />
+                      <Route path="/availability" element={
+                        <DoctorLayout activeTab="availability">
+                          <DoctorAvailability />
+                        </DoctorLayout>
+                      } />
+                      <Route path="/appointments" element={
+                        <DoctorLayout activeTab="appointments">
+                          <DoctorAppointments />
                         </DoctorLayout>
                       } />
                       <Route path="/disease-helper" element={

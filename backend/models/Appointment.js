@@ -50,6 +50,11 @@ const appointmentSchema = new mongoose.Schema({
   },
   reason: String,
   notes: String,
+  consultationFee: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'

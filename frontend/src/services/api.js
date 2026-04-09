@@ -149,4 +149,26 @@ export const patientPortalAPI = {
   getSpecializations: () => api.get('/patient-portal/specializations'),
 };
 
+// Scheduling API (new doctor-based appointment system)
+export const schedulingAPI = {
+  // Doctor Availability
+  setAvailability: (data) => api.post('/scheduling/availability', data),
+  getAvailability: () => api.get('/scheduling/availability'),
+  deleteAvailability: (dayOfWeek) => api.delete(`/scheduling/availability/${dayOfWeek}`),
+  setConsultationFee: (fee) => api.put('/scheduling/consultation-fee', { fee }),
+
+  // Slots (public)
+  getSlots: (doctorId, date) => api.get(`/scheduling/slots/${doctorId}`, { params: { date } }),
+  getDoctors: (params) => api.get('/scheduling/doctors', { params }),
+
+  // Booking
+  bookAppointment: (data) => api.post('/scheduling/book', data),
+  cancelAppointment: (appointmentId) => api.put(`/scheduling/cancel/${appointmentId}`),
+
+  // Appointments
+  getDoctorAppointments: (params) => api.get('/scheduling/doctor/appointments', { params }),
+  getPatientAppointments: (email) => api.get('/scheduling/patient/appointments', { params: { email } }),
+  getAdminAppointments: (params) => api.get('/scheduling/admin/appointments', { params }),
+};
+
 export default api;

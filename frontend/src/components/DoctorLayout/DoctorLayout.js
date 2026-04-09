@@ -26,6 +26,8 @@ const DoctorLayout = ({ children, activeTab }) => {
 
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊', path: '/doctor/dashboard' },
+    { id: 'availability', label: 'Manage Availability', icon: '📅', path: '/doctor/availability' },
+    { id: 'appointments', label: 'My Appointments', icon: '🗓️', path: '/doctor/appointments' },
     { id: 'disease-helper', label: 'Disease Helper', icon: '🩺', path: '/doctor/disease-helper' }
   ];
 

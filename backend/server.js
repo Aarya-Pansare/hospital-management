@@ -53,6 +53,7 @@ app.use('/api/ml', require('./routes/ml'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/patient-portal', require('./routes/patientBooking')); // Patient appointment booking
+app.use('/api/scheduling', require('./routes/scheduling')); // Doctor-based appointment scheduling
 
 // Swagger documentation
 const swaggerJsdoc = require('swagger-jsdoc');
